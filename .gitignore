@@ -8,5 +8,5 @@ next-env.d.ts
 *.tsbuildinfo
 .vercel
 # The question bank never goes in this repo.
-questions/
+/questions/
 *.questions.json
