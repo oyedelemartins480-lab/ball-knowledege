@@ -1,0 +1,12 @@
+node_modules
+.next
+.env*
+!.env.example
+.emails
+email-previews
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+# The question bank never goes in this repo.
+questions/
+*.questions.json

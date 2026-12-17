@@ -1,0 +1,35 @@
+{
+  "name": "ball-knowledge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrate.mjs",
+    "emails:preview": "tsx scripts/preview-emails.ts",
+    "campaign": "tsx scripts/campaign.ts",
+    "questions:import": "node scripts/import-questions.mjs",
+    "test": "node --import tsx --test tests/brevo.test.ts && node --test tests/flow.test.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.2",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,50 @@
+name: Test and deploy
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: bk }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bk
+      APP_SECRET: only-used-in-tests-only-used-in-tests
+      CRON_SECRET: test
+      ADMIN_PASSWORD: test-password-123
+      RACE_MINIMUM: 5
+      EMAIL_DAILY_LIMIT: 100000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npm run typecheck
+      - run: |
+          npm start & 
+          timeout 60 sh -c 'until curl -sf localhost:3000 >/dev/null; do sleep 1; done'
+          npm test
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    concurrency: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g vercel
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+      - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
