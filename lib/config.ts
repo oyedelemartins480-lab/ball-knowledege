@@ -5,8 +5,8 @@ export const site = {
   contactEmail: process.env.CONTACT_EMAIL ?? "[CONTACT EMAIL]",
   xHandle: process.env.X_HANDLE ?? "",
   betaDay: "19 December",
-  openDay: "20 December",
-  cupDay: "26 December",
+  openDay: "23 December",
+  cupDay: "27 December",
 };
 export const holdHours = 48;
 /** Club totals stay hidden until this many people have confirmed. */
