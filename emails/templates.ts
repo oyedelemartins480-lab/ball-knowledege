@@ -60,7 +60,7 @@ export const templates: Record<Template, (d: Data) => Parts> = {
   }),
   "cup-reminder": () => ({
     subject: "The Boxing Day Cup is today", preview: "Live rooms around the kick-offs.",
-    scene: "cup", title: "26/12. Cup day.",
+    scene: "cup", title: `${site.cupShort}. Cup day.`,
     body: ["Live Showdowns run around today's Premier League kick-offs. Ten questions, up to 100 players a room, one podium.", "Play one and the Boxing Day badge is yours."],
     button: ["See today's Showdowns", site.url], why: "You asked for one reminder about the Cup.", unsubscribe: true,
   }),

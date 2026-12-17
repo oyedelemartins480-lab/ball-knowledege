@@ -7,6 +7,7 @@ export const site = {
   betaDay: "19 December",
   openDay: "23 December",
   cupDay: "27 December",
+  cupShort: "27/12",
 };
 export const holdHours = 48;
 /** Club totals stay hidden until this many people have confirmed. */

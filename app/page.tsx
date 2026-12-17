@@ -29,7 +29,7 @@ export default function Landing() {
         <ul className="lineup">{clubs.map((c) => <li key={c.id}><Shirt club={c} outline="#06291B" width={4} />{c.name}</li>)}</ul>
         <p style={{ marginTop: 26 }}><Link href="/race" style={{ fontWeight: 700, lineHeight: "44px" }}>See the fanbase race</Link></p>
       </div></section>
-      <section className="cup"><div className="wrap two"><p className="display date">26/12</p><div><h2 className="big">The Boxing Day Cup</h2><p className="lead">Live Showdowns around the Premier League kick-offs. Rooms of up to 100, ten questions, one podium. Play it and you get the Boxing Day badge.</p></div></div></section>
+      <section className="cup"><div className="wrap two"><p className="display date">{site.cupShort}</p><div><h2 className="big">The Boxing Day Cup</h2><p className="lead">Live Showdowns around the Premier League kick-offs. Rooms of up to 100, ten questions, one podium. Play it and you get the Boxing Day badge.</p></div></div></section>
       <section className="wrap band two start">
         <div><h2 className="big">A person checks every question.</h2><p className="lead muted">Wrong answer key? Report it in one tap. Three reports and the question comes down until we&apos;ve checked it again.</p></div>
         <div>{faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
