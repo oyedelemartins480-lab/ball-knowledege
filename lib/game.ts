@@ -80,6 +80,7 @@ export async function createRoom(p: Player, topic: string, max: number) {
   });
 }
 const inRoom = "from app.game_players gp where gp.game_id = $1 and gp.left_at is null and not gp.removed";
+export const quickRoom = 30;
 const headcount = async (db: Db, id: string) => Number((await db.query(`select count(*) ${inRoom}`, [id])).rows[0].count);
 
 export async function joinRoom(p: Player, code: string) {
@@ -240,8 +241,8 @@ export async function roomState(code: string, me: Player | null): Promise<RoomSt
   const pick = mine?.pick == null ? null : g.orders[n].indexOf(String(mine.pick));
   if (now < closes) {
     const answered = Number((await pool.query("select count(*) from app.answers where game_id = $1 and n = $2", [g.id, n])).rows[0].count);
-    // In a small room everyone waits for the last answer, so check often. A big room just waits for the clock.
-    const soon = mine && base.count <= 12 ? 1500 : closes - now + 60;
+    // Rooms that can finish a question early have to keep asking. Bigger ones run on the clock, so one question costs two requests.
+    const soon = mine && base.count <= quickRoom ? (base.count <= 12 ? 1500 : 2500) : closes - now + 60;
     return { ...base, phase: "question", question: show(q, g, n), opensAt: opens, endsAt: Math.min(opens + timing.answer, closes), myPick: pick, answered, nextIn: Math.min(soon, closes - now + 60) };
   }
   const table = (await pool.query(ranked + " order by place, name", [g.id])).rows;
@@ -272,8 +273,9 @@ export async function answerRoom(p: Player, code: string, n: number, pick: numbe
     return { ok: true, check: g.id };
   }).then(async (r) => { if ("check" in r && r.check) await closeEarly(r.check, n); return { ok: true }; });
 }
-/** When everyone still in the room has answered, there is no reason to sit out the clock. */
+/** In a room of up to 30, when everyone still in it has answered, there is no reason to sit out the clock. */
 async function closeEarly(id: string, n: number) {
+  if ((await headcount(pool, id)) > quickRoom) return; // phones in a bigger room are asleep until the clock runs out
   await tx(async (db) => {
     const g = (await db.query<Game>("select * from app.games where id = $1 for update", [id])).rows[0];
     const spare = +g.closes_at[n] - Date.now() - 400; // a moment for the last tap to land

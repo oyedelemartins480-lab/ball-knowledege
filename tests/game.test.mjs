@@ -243,3 +243,13 @@ test("the nightly job needs its secret and finishes cleanly", async () => {
 test("pausing stops new games", async () => {
   await call("/api/admin/do", { do: "switch", key: "paused", on: true }, { cookie: staff }); assert.match((await new P().do({ do: "daily" })).data.error, /streak is safe/); await call("/api/admin/do", { do: "switch", key: "paused", on: false }, { cookie: staff }); assert.equal((await new P().do({ do: "daily" })).status, 200);
 });
+test("a big room runs on the clock, so no phone sleeps through the answer", async () => {
+  const ps = Array.from({ length: 32 }, () => new P()), code = (await ps[0].do({ do: "create", topic: "mixed", max: 100 })).data.code;
+  await Promise.all(ps.slice(1).map((p, i) => call("/api/play", { do: "join", code }, { ip: `10.9.0.${i}` }).then((r) => { p.cookie = r.cookie; })));
+  await ps[0].do({ do: "start", code }); await openAt(code, 0); await Promise.all(ps.map((p) => p.room(code)));
+  const closes = async () => +(await one("select closes_at[1] t from app.games where code = $1", [code])).t, before = await closes(), k = await key(code, 0);
+  await Promise.all(ps.map((p) => p.do({ do: "room-answer", code, n: 0, pick: k })));
+  assert.equal((await one("select count(*)::int n from app.answers a join app.games g on g.id = a.game_id where g.code = $1", [code])).n, 32);
+  assert.equal(await closes(), before, "the timetable never moves under a sleeping phone");
+  const s = await ps[5].room(code); assert.ok(s.now + s.nextIn >= before && s.now + s.nextIn < before + 1000, "the next request lands on the reveal");
+});
