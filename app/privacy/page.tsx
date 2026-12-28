@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { Logo } from "@/components/Bits";
+import { Sections, TextPage } from "@/components/TextPage";
 import { site } from "@/lib/config";
 export const metadata = { title: "Privacy" };
-// Draft. Fill in the [BRACKETS] and have a lawyer check it before launch.
-const sections: [string, string][] = [
-  ["What we collect", "Your email, the username you pick, and your club. If you join from a friend's link, we also keep who invited you. To stop abuse, we keep a scrambled code made from your network address for two days, never the address itself."],
-  ["Why", "To hold your username, count your club in the fanbase race, and send the emails you choose. Nothing else."],
-  ["Who sees it", "Other people can see your username and club. They can't see your email. We don't sell your details. The companies that run our website, store our data and send our emails handle it for us: Vercel, Supabase and Brevo."],
-  ["How long we keep it", "If you don't confirm your email, we delete your details about a week after your link expires. If you do, we keep them until you delete them or open an account. If you never open one, we delete them after [NUMBER] months."],
-  ["Your rights", `You can delete your details yourself from your page. You can also ask to see or correct them under the Nigeria Data Protection Act 2023. Email ${site.contactEmail} and we'll reply within [NUMBER] days.`],
-  ["If you're under 18", "[RULE FOR UNDER-18 SIGN-UPS, TO BE CONFIRMED BY A LAWYER]"],
-];
+// Plain-language draft that matches what the code does. A lawyer should read it before a big launch.
 export default function Privacy() {
-  return <><header className="pitch"><div className="narrow text top"><Logo /></div></header><main className="narrow text page prose"><h1>Privacy</h1><p className="muted" style={{ marginTop: 10 }}>For the waitlist. Last changed [DATE].</p>{sections.map(([h, t]) => <section key={h}><h2>{h}</h2><p>{t}</p></section>)}<p style={{ marginTop: 30 }}><Link href="/find">Open my page to change or delete my details</Link></p></main></>;
+  return <TextPage title="Privacy." intro="Last changed 28 December 2026."><Sections list={[
+    ["What we collect", "When you play: your answers, scores and the days you played. When you claim a name: your email, username and club, and who invited you. If you choose to add them: your school, your hall, and whether you're under 18. If you turn on reminders: the address your browser gives us for notifications. If you write to us: your message and what kind of phone you're using."],
+    ["What we don't keep", "Your network address. To stop abuse we keep a scrambled code made from it for about a month. We use one cookie to keep you signed in, and no advertising or tracking cookies."],
+    ["Why", "To run the game, keep your name and progress, rank clubs and schools, stop cheating, and send the emails and reminders you choose."],
+    ["Who sees it", "Other players can see your username, club, points, badges and degrees, unless you hide your name in Settings. Nobody else can see your email. We don't sell your details. Vercel runs our website, Supabase stores our data and Brevo sends our emails, on our behalf. Some of their computers are outside Nigeria. If you use Google to sign in, Google tells us your email address and nothing else."],
+    ["How long we keep it", "If you don't confirm your email, we delete your details about a week after the link expires. Guest games are deleted 90 days after you last played. Accounts are deleted after two years without use."],
+    ["Your rights", <>You can download everything we hold on you, correct it, or delete it, all from <Link href="/settings">Settings</Link>. Under the Nigeria Data Protection Act 2023 you can also object to how we use it, or complain to the Nigeria Data Protection Commission. Email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> and we&apos;ll reply within 30 days.</>],
+    ["If you're under 18", "You need to be 13 or older, and a parent or guardian should agree to you playing. We hide your name on public tables, keep your profile private and show you no ads. A parent can email us to see or delete a child's details."],
+  ]} /></TextPage>;
 }

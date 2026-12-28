@@ -10,7 +10,7 @@ export function ConfirmButton({ token, kind, label }: { token: string; kind: "co
       if (busy) return;
       setBusy(true); setError("");
       const r = await send("/api/confirm", { token, kind });
-      if (r.ok) return router.replace("/me?new=1");
+      if (r.ok) return router.replace(kind === "login" ? "/home" : "/welcome");
       setBusy(false);
       if (r.status === 410) router.replace("/find?why=expired"); else setError(r.data.error ?? "Something broke on our side. Tap again.");
     }}>{busy ? "One second…" : label}</button>

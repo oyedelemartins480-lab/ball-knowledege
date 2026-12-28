@@ -1,48 +1,44 @@
-# Put the waitlist online
+# Go live
 
-Supabase and Vercel run on a separate account. Only GitHub is on the main one. Use a second browser profile so the accounts don't mix.
+You can do all of this from a phone or a browser. Supabase and Vercel stay on your separate account.
 
-## 1. GitHub (main account)
-Done. The code lives in this repo.
+## 1. Database: Supabase
+1. Create a project in a European region. Use a long password made only of letters and numbers, because symbols break the link.
+2. Press **Connect**, choose **Transaction pooler**, and copy the link. Put your password where it says `[YOUR-PASSWORD]`.
 
-## 2. Supabase (other account)
-1. Create a project. Pick a region in Europe, and save the database password.
-2. Press **Connect**, choose **Transaction pooler**, and copy the connection string. Put your password in it. This is `DATABASE_URL`.
-3. In the database settings, download the SSL certificate. Its contents are `DATABASE_CA`.
-4. Put both in a file called `.env.production.local` on your computer, then create the tables:
-   `node --env-file=.env.production.local scripts/migrate.mjs`
-   In that file, wrap the certificate in double quotes.
+## 2. Email: Brevo
+1. Finish your profile. Brevo checks new accounts before they can send.
+2. Add `wmars.live` under senders and domains, and create the DNS records it shows. Leave the Zoho records alone. If a `_dmarc` record exists, edit it instead of adding a second.
+3. In Zoho, add `ballknowledge@wmars.live` as an address or alias, so replies reach you.
+4. Create an **API key** (not an SMTP key).
 
-## 3. Questions
-1. Add the 60 landing page questions: `node --env-file=.env.production.local scripts/import-questions.mjs questions/signup-questions.json --signup`
-   The `questions` folder is ignored by Git. Keep a copy somewhere private.
-2. Once the site is up, approve them one by one at `/admin/questions`. Until there is at least one live question at each level, visitors get three spare ones.
+## 3. Settings: Vercel
+Open the project, then **Settings > Environment Variables**, and add these for Production:
 
-## 4. Brevo (email)
-1. Make a free account and finish the profile. Brevo checks new accounts before they can send.
-2. In the senders and domains settings, add `wmars.live` and create the DNS records it shows you. Leave the Zoho records (MX, SPF, DKIM) alone. If a `_dmarc` record already exists, edit it rather than adding a second one.
-3. In Zoho, create `ballknowledge@wmars.live` or add it as an alias, so replies reach you.
-4. Create an API key (not an SMTP key). This is `BREVO_API_KEY`.
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | the Supabase link from step 1 |
+| `APP_SECRET` | 50 random letters and numbers. Never change it: everyone would be signed out |
+| `ADMIN_PASSWORD` | your staff password, 12 characters or more |
+| `CRON_SECRET` | another long random text |
+| `BREVO_API_KEY` | the key from step 2 |
 
-## 5. Vercel (other account)
-A GitHub account can only be connected to one Vercel account, so don't import the repo. Deploy from your computer the first time:
-1. `npm i -g vercel`, then `vercel login` with the other account.
-2. In this folder run `vercel link` and create a new project.
-3. Add every setting from `.env.example` under **Settings > Environment Variables**, for Production. Make `APP_SECRET` and `CRON_SECRET` with `openssl rand -base64 48`, one each.
-4. `vercel --prod`
-5. Set `SITE_URL` to the address Vercel gives you, or to your own domain once it is added under **Settings > Domains**. Run `vercel --prod` again. Emails use this address for their pictures and links, so set it before anyone signs up.
+Then open **Deployments** and redeploy the latest one. The deploy creates the tables by itself.
 
-## 6. Deploy on every push (optional)
-In the GitHub repo, under **Settings > Secrets and variables > Actions**:
-- Secrets: `VERCEL_TOKEN` (from the other Vercel account), and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (both in `.vercel/project.json` after `vercel link`).
-- Variable: `DEPLOY` set to `on`.
+## 4. Questions
+1. Open `/admin` on the site and sign in.
+2. **Setup** shows what is connected and what is missing.
+3. **Questions**: upload `ball-knowledge-questions.json`. Open a batch, compare it with its source page, and approve it. The "By hand" batches need the closest look.
 
-If Vercel refuses a deploy because it doesn't recognise the commit's author, carry on with `vercel --prod` from your computer.
+## 5. Open
+On `/admin`, press **Open the game**. Until then only you and testers you invite can play.
 
-## Before you share the link
-- [ ] Fill in every [BRACKET] on the privacy page and have it checked
-- [ ] Approve the questions at `/admin/questions`
-- [ ] Sign up with a Gmail and a Yahoo address, and check neither lands in spam
-- [ ] Open a friend link in WhatsApp and check the picture appears
-- [ ] Delete your test names from your page
-- [ ] Open `/admin` and check the numbers
+## Optional
+- **Your own domain:** add it in Vercel, then set `SITE_URL` to it with `https://` and redeploy.
+- **Google sign-in:** create an OAuth web client in Google Cloud. **Setup** shows the redirect address to paste. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- **Another email sender or address:** set `EMAIL_FROM` and `CONTACT_EMAIL`.
+
+## Know the limits
+- Brevo's free plan sends 300 emails a day. Extra ones wait for the next day. Guests can play without an email.
+- Vercel's free plan is for non-commercial use. Move to a paid plan before you take sponsors.
+- The privacy page and terms describe what the code does, in plain language. A lawyer should read them before a big launch, above all the part about under-18s.

@@ -7,7 +7,7 @@ export class DailyLimit extends Error {}
 
 /** "Ball Knowledge <ballknowledge@wmars.live>" */
 function sender() {
-  const raw = process.env.EMAIL_FROM ?? `${site.name} <hello@localhost>`;
+  const raw = process.env.EMAIL_FROM || `${site.name} <${site.contactEmail}>`;
   const m = raw.match(/^"?(.*?)"?\s*<(.+)>$/);
   return m ? { name: m[1], email: m[2] } : { name: site.name, email: raw };
 }

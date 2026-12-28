@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // Links carry a signed token instead of a stored one, so a leaked database
 // gives nobody a working link. The kind is signed too: an unsubscribe link
 // can never be used to sign in.
-export type Kind = "confirm" | "login" | "email" | "session" | "admin" | "quiz";
-const minutes: Record<Kind, number> = { confirm: 48 * 60, login: 60, email: 400 * 24 * 60, session: 60 * 24 * 60, admin: 12 * 60, quiz: 60 };
+export type Kind = "confirm" | "login" | "email" | "session" | "admin" | "quiz" | "google" | "oauth";
+const minutes: Record<Kind, number> = { confirm: 48 * 60, login: 60, email: 400 * 24 * 60, session: 365 * 24 * 60, admin: 12 * 60, quiz: 60, google: 30, oauth: 15 };
 
 function secret() {
   const s = process.env.APP_SECRET;

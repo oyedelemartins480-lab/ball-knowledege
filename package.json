@@ -8,20 +8,21 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/migrate.mjs --if-set && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
     "emails:preview": "tsx scripts/preview-emails.ts",
-    "campaign": "tsx scripts/campaign.ts",
     "questions:import": "node scripts/import-questions.mjs",
-    "test": "node --import tsx --test tests/brevo.test.ts && node --test tests/flow.test.mjs"
+    "test": "node --import tsx --test tests/score.test.ts tests/brevo.test.ts && node --test tests/flow.test.mjs && node --test tests/game.test.mjs",
+    "load": "node scripts/load.mjs"
   },
   "dependencies": {
     "next": "^16.5.2",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }

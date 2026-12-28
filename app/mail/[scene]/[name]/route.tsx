@@ -1,4 +1,3 @@
-import { site } from "@/lib/config";
 import { ImageResponse } from "next/og";
 import { artFonts, Back } from "@/components/ShirtArt";
 import { clubById } from "@/lib/clubs";
@@ -33,9 +32,9 @@ function scene(id: string, name: string, q: URLSearchParams): Scene | null {
     case "front-three": { const t = (q.get("t") ?? "").split(",").slice(0, 3).map((p) => p.split(":"));
       const at = [[60, 190], [375, 70], [690, 190]];
       return { h: 900, pitch: <>{corners}<path d="M180 0 V250 H900 V0" {...line} /><path d="M408 250 A150 150 0 0 0 672 250" {...line} /></>, words: ["Your front three", "is complete."], size: 158, top: 580, shirts: t.map(([n, c], i) => ({ name: n, club: c ?? "other", w: 330, x: at[i][0], y: at[i][1] })) }; }
-    case "corner": return { h: 820, pitch: <><path d="M0 300 A300 300 0 0 0 300 0" {...line} /><path d="M1036 0 A44 44 0 0 0 1080 44" {...line} /></>, words: ["You start", "a day early."], size: 196, top: 420, left: true, front: <><path d="M34 34 L34 250" stroke="#fff" strokeWidth={12} strokeLinecap="round" /><path d="M40 40 L210 92 L40 146 Z" fill={pink} />{ball({ x: 262, y: 262, r: 58 })}</> };
+    case "corner": return { h: 820, pitch: <><path d="M0 300 A300 300 0 0 0 300 0" {...line} /><path d="M1036 0 A44 44 0 0 0 1080 44" {...line} /></>, words: ["You start", "early."], size: 196, top: 420, left: true, front: <><path d="M34 34 L34 250" stroke="#fff" strokeWidth={12} strokeLinecap="round" /><path d="M40 40 L210 92 L40 146 Z" fill={pink} />{ball({ x: 262, y: 262, r: 58 })}</> };
     case "kick-off": return { h: 900, pitch: <>{corners}{centre({ y: 320, r: 250 })}</>, words: ["Kick-off."], size: 290, top: 600, front: ball({ x: 540, y: 320, r: 96 }) };
-    case "cup": return { h: 670, pitch: corners, words: [site.cupShort, "Cup day."], size: 320, top: 40, color: pink };
+    case "cup": return { h: 670, pitch: corners, words: [/^\d\d?\/\d\d?$/.test(q.get("d") ?? "") ? q.get("d")! : "Today", "Cup day."], size: 320, top: 40, color: pink };
     case "full-time": return { h: 640, pitch: <>{corners}{centre({ y: 210, r: 150 })}</>, words: ["Full time."], size: 220, top: 390 };
   }
   return null;

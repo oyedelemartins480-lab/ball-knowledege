@@ -15,7 +15,7 @@ export default async function Race() {
     <div style={{ background: "#0B5A3C", color: "#fff", minHeight: "100dvh" }}><div style={{ maxWidth: 640, margin: "0 auto" }}>
       <header className="top" style={{ paddingInline: 20 }}><Logo /></header>
       <main>
-        <div style={{ padding: "6px 20px 0" }}><h1>The fanbase race</h1><p className="soft" style={{ marginTop: 12, fontSize: 18 }}>{open ? `One name, one step. It ends when we open on ${site.openDay}.` : `The race starts when ${raceMinimum} fans have claimed a name. ${raceMinimum - total} to go.`}</p></div>
+        <div style={{ padding: "6px 20px 0" }}><h1>The fanbase race</h1><p className="soft" style={{ marginTop: 12, fontSize: 18 }}>{open ? `One name, one step. It ends when we open.` : `The race starts when ${raceMinimum} fans have claimed a name. ${raceMinimum - total} to go.`}</p></div>
         <ol className={`lanes${open ? "" : " waiting"}`}>{rows.map(({ club, count }, i) => (
           <li key={club.id} className={`lane${club.id === me?.club_id ? " me" : ""}`}>
             {open && <span className="display">{i + 1}</span>}<span className="name">{club.name}</span>

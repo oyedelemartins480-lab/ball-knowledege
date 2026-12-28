@@ -11,7 +11,7 @@ const url = process.env.DATABASE_URL ?? "";
 if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) throw new Error("Tests only run against a local database.");
 const db = new pg.Client({ connectionString: url });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-before(async () => { await db.connect(); await db.query("truncate app.waitlist, app.outbox, app.rate_limits, app.questions cascade"); await rm(".emails", { recursive: true, force: true }); });
+before(async () => { await db.connect(); await db.query("truncate app.accounts, app.players, app.games, app.outbox, app.rate_limits, app.questions cascade"); await db.query("update app.settings set value = 'no' where key = 'open'"); await rm(".emails", { recursive: true, force: true }); });
 after(() => db.end());
 
 const call = (path, body, { cookie, method = "POST", origin = base, ip = "1.1.1.1" } = {}) =>
@@ -35,7 +35,7 @@ async function confirmed(username, email, club, extra) {
   assert.equal(r.status, 200);
   return r.headers.get("set-cookie").split(";")[0];
 }
-const row = async (name) => (await db.query("select * from app.waitlist where lower(username) = lower($1)", [name])).rows[0];
+const row = async (name) => (await db.query("select * from app.accounts where lower(username) = lower($1)", [name])).rows[0];
 let tobi;
 
 test("sign up, confirm, land on your page", async () => {
@@ -72,13 +72,13 @@ test("sign-up gives the same answer for a listed and an unlisted email", async (
 });
 test("an unconfirmed name goes back in the pot", async () => {
   await join("Kanu", "ghost@x.com");
-  await db.query("update app.waitlist set hold_expires_at = now() - interval '1 minute' where username = 'Kanu'");
+  await db.query("update app.accounts set hold_expires_at = now() - interval '1 minute' where username = 'Kanu'");
   assert.equal((await join("Kanu", "real@x.com")).status, 200);
   assert.equal((await row("kanu")).email, "real@x.com");
 });
 test("friends count only once confirmed, and emails go out at one and three", async () => {
   await join("Ghosty", "g@x.com", "arsenal", { ref: "tobi" });
-  const id = (await row("tobi")).id, n = async () => Number((await db.query("select count(*) from app.waitlist where referred_by=$1 and confirmed_at is not null", [id])).rows[0].count);
+  const id = (await row("tobi")).id, n = async () => Number((await db.query("select count(*) from app.accounts where referred_by=$1 and confirmed_at is not null", [id])).rows[0].count);
   assert.equal(await n(), 0);
   await confirmed("Ada", "ada@x.com", "arsenal", { ref: "tobi" });
   await mail("tobi@gmail.com", "friend-joined");
@@ -122,7 +122,7 @@ test("rate limits: one email can't be flooded, a shared network still can sign u
   assert.ok(hostel.every((r) => r.status === 200));
 });
 test("private pages stay private", async () => {
-  assert.equal((await fetch(base + "/me", { redirect: "manual" })).status, 307);
+  assert.equal((await fetch(base + "/me/invite", { redirect: "manual" })).status, 307);
   assert.equal((await fetch(base + "/api/admin/export")).status, 401);
   assert.equal((await fetch(base + "/api/cron/outbox")).status, 401);
   assert.equal((await call("/api/admin/login", { password: "wrong" })).status, 401);
@@ -146,7 +146,7 @@ test("deleting your details removes everything", async () => {
   await mail("yekini@x.com", "deleted");
   assert.equal(await row("yekini"), undefined);
   assert.equal(Number((await db.query("select count(*) from app.outbox where entry_id=$1 or (sent_at is not null and to_email is not null)", [id])).rows[0].count), 0);
-  assert.equal((await fetch(base + "/me", { headers: { cookie }, redirect: "manual" })).status, 307);
+  assert.equal((await fetch(base + "/me/invite", { headers: { cookie }, redirect: "manual" })).status, 307);
 });
 
 test("the landing quiz: one of each difficulty, no answers sent, no repeats, answers checked here", async () => {
@@ -173,7 +173,7 @@ test("the landing quiz: one of each difficulty, no answers sent, no repeats, ans
 });
 test("only staff can approve questions", async () => {
   const id = (await db.query("select id from app.questions where status='draft' limit 1")).rows[0].id;
-  const q = { id, action: "approve", reviewer: "Martins", text: "A question that was checked?", options: ["a", "b", "c", "d"], correct: 2, fact: "" };
+  const q = { id, action: "approve", reviewer: "Martins", text: "A question that was checked?", options: ["a", "b", "c", "d"], correct: 2, fact: "", category: "africa", club: null, difficulty: 2, source: "https://example.com" };
   assert.equal((await call("/api/admin/questions", q)).status, 401);
   const cookie = (await call("/api/admin/login", { password: process.env.ADMIN_PASSWORD ?? "local-admin-pass" }, { ip: "9.9.9.9" })).headers.get("set-cookie").split(";")[0];
   assert.equal((await call("/api/admin/questions", q, { cookie })).status, 200);

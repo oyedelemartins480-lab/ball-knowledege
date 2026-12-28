@@ -1,29 +1,51 @@
 # Ball Knowledge
 
-A football quiz for people who say they know ball. This repo holds the landing page, the waitlist and the question bank's structure. The live game server comes next.
+A football quiz for people who say they know ball. Live rooms of up to 100, a daily five-question check, degrees you earn, and club and campus tables. Free to play, no betting.
 
-**Built with** Next.js, TypeScript, PostgreSQL and Brevo.
+**Built with** Next.js, TypeScript, PostgreSQL and Brevo. The only services it needs are a web host, a database and an email sender, and it runs on the free tier of each.
 
-## How the waitlist works
+## What's in it
 
-1. A visitor answers three questions (easy, medium, hard) drawn at random from a pool of 60, then picks a username and club, and leaves an email.
-2. The name is held for 48 hours while we wait for them to tap the link in the email.
-3. Once confirmed, they get a page with their shirt, a personal link and a share picture. Each confirmed friend counts for them and for their fanbase.
+- **Play:** Daily Ball Check, quick play, private rooms with a code, nightly Showdowns, topic practice, challenge links
+- **Earn:** XP and ranks, a skill rating, degrees in 15 subjects, 18 badges, streaks with a freeze
+- **Compete:** player tables, Club Wars, Campus Wars and halls, weekly leagues, squads, rivals
+- **Join:** play as a guest first, then claim a name by email or Google and keep everything
+- **Run it:** staff pages for questions, events, rooms, players, messages, numbers and a setup check
+
+## A live room without a game server
+
+The usual answer is WebSockets, a server that never sleeps, and Redis. This does it with plain requests and one row in PostgreSQL.
+
+When a room kicks off, the opening and closing time of all ten questions is written to its row. After that, the state of the room is a function of the time, so any server can answer any request, and nothing is lost if one restarts. Each reply tells the phone how long to wait before asking again.
+
+- **The server owns the clock.** Answer time is measured when the answer arrives. A fast phone or an edited page can't fake speed.
+- **Answers never leave early.** The browser gets the question and options. The right answer is only sent once the question has closed.
+- **Small rooms don't wait.** When everyone still in the room has answered, the rest of the timetable moves forward.
+- **Dropping out is fine.** A phone that comes back asks for the state and carries on at the current question.
+
+A load test on a two-core machine with 300 people in five rooms: 95% of state requests took under 0.3 seconds and 95% of answers under 0.02 seconds, with no errors. Run it with `npm run load`.
 
 ## Decisions worth knowing
 
 | Problem | What this does |
 | --- | --- |
-| Two people claim one name in the same second | A unique index on the lower-case name decides, not the code. Tested with 20 at once |
-| An email provider fails after the sign-up is saved | Emails are written to an `outbox` table in the same transaction, then sent with retries |
-| Two workers pick up the same email | `for update skip locked`, plus an idempotency key at the provider |
+| Rewards paid twice | Each result is settled once, under a row lock, however many tabs ask |
+| A hundred people finishing at once | Places and ratings are one query. Each player's rewards are paid when their phone next asks |
+| Two people tap quick play together | An advisory lock, so they land in the same room |
+| Someone starts a sign-up with your email | Confirming moves their guest score to a new id, so their old cookie stops working |
+| Two people claim one name in the same second | A unique index decides, not the code. Tested with 20 at once |
+| A big fanbase wins by size | Club Wars ranks average points per question, with a minimum number of players |
+| An email provider fails after a sign-up is saved | Emails go into an `outbox` table in the same transaction, then get sent with retries |
 | Email scanners open every link | Opening a link changes nothing. Only the button on the page confirms |
-| A leaked database | Links are signed, not stored, so nobody can rebuild a working one |
-| Testing whether an email is on the list | Sign-up gives the same answer either way |
-| A hostel shares one IP address | Limits are strict per email and loose per network. Raw IPs are never stored |
-| Someone reads the quiz answers in the page source | The browser only gets the questions. Answers are checked on the server |
-| Inboxes ignore custom fonts | Email headlines are drawn on the server as pictures, with the same words as alt text |
-| Wrong quiz answers | The database refuses to publish a question without a source and a named reviewer, and three reports pull it |
+| Testing whether an email has an account | Sign-up gives the same answer either way |
+| A hostel shares one IP address | Limits are strict per person and loose per network. Raw IPs are never stored |
+| Wrong questions | The database refuses to publish one without a source and a named reviewer, and three reports pull it |
+| Free hosting runs a timer once a day | Housekeeping also runs after a game starts, at most once a minute |
+| Under-18s | Hidden on public tables, with a private profile |
+
+## Where things are
+
+`lib/game.ts` the rooms and solo games. `lib/rewards.ts` what a game pays. `lib/score.ts` the rules as plain functions. `lib/tables.ts` rankings. `db/` the schema. `tests/` the whole game played against a real database.
 
 ## Run it
 
@@ -31,39 +53,27 @@ Needs Node 20.9+ and PostgreSQL.
 
 ```bash
 npm install
-cp .env.example .env.local     # fill in DATABASE_URL and APP_SECRET
-node --env-file=.env.local scripts/migrate.mjs
-npm run dev
+cp .env.example .env.local     # fill in DATABASE_URL, APP_SECRET and ADMIN_PASSWORD
+npm run build && npm start     # the build also creates the tables
 ```
 
-Emails are saved to `.emails/` until you add a Brevo key. `npm run emails:preview` writes all nine as web pages.
+Open `/admin`, upload a question file and press **Open the game**. Emails are saved to `.emails/` until you add a Brevo key.
 
 ## Test it
 
 ```bash
-npm run build && npm start
-DATABASE_URL=postgres://localhost/bk npm test   # in another terminal; empties that local database
+DATABASE_URL=postgres://localhost/bk npm test   # with the site running; empties that local database
 ```
 
-## Send a launch email
+## Question files
 
-```bash
-node --env-file=.env.production.local --import tsx scripts/campaign.ts we-are-open          # shows the count
-node --env-file=.env.production.local --import tsx scripts/campaign.ts we-are-open --send   # queues it
-```
-
-## Add questions
-
-Keep question files outside this repo. New ones arrive as drafts and stay hidden until someone approves them at `/admin/questions`.
-
-```bash
-node --env-file=.env.local scripts/import-questions.mjs ../private/drafts.json            # for real games
-node --env-file=.env.local scripts/import-questions.mjs ../private/signup.json --signup    # for the landing page
-```
+The questions are not in this repo, because the answers would be too. A file is a list like this:
 
 ```json
 [{ "text": "Which country won the 1996 Olympic men's football gold?", "options": ["Argentina", "Nigeria", "Brazil", "Portugal"],
-   "correct_option": 2, "category": "africa", "difficulty": 1, "source_url": "https://..." }]
+   "correct_option": 2, "category": "africa", "difficulty": 1, "source_url": "https://...", "batch": "Olympics" }]
 ```
 
-Setting up the live site: see [SETUP.md](SETUP.md).
+Questions that share a `batch` can be checked against their source and approved together.
+
+Going live: see [SETUP.md](SETUP.md).

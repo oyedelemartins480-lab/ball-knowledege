@@ -5,7 +5,7 @@ import { fingerprint, readToken, signToken } from "./tokens";
 
 const secure = site.url.startsWith("https");
 export async function startSession(id: string, kind: "session" | "admin" = "session") {
-  (await cookies()).set(`bk_${kind}`, signToken(kind, id), { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: kind === "admin" ? 43200 : 60 * 86400 });
+  (await cookies()).set(`bk_${kind}`, signToken(kind, id), { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: kind === "admin" ? 43200 : 365 * 86400 });
 }
 export const endSession = async () => (await cookies()).delete("bk_session");
 export const sessionId = async () => readToken("session", (await cookies()).get("bk_session")?.value);

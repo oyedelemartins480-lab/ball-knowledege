@@ -1,0 +1,6 @@
+"use client";
+export function SchoolFields({ schools, halls, school, hall, setSchool, setHall }: { schools: { id: string; name: string }[]; halls: string[]; school: string; hall: string; setSchool: (s: string) => void; setHall: (s: string) => void }) {
+  return <><div className="field"><label className="label" htmlFor="school">Your school <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label><select id="school" className="input" value={school} onChange={(e) => { setSchool(e.target.value); setHall(""); }}><option value="">Not a student</option>{schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+    {school === "unilag" ? <div className="field"><label className="label" htmlFor="hall">Your hall <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label><select id="hall" className="input" value={hall} onChange={(e) => setHall(e.target.value)}><option value="">Skip this</option>{halls.map((h) => <option key={h}>{h}</option>)}</select></div>
+      : school && <div className="field"><label className="label" htmlFor="hall">Your hall <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label><input id="hall" className="input" maxLength={40} value={hall} onChange={(e) => setHall(e.target.value)} /></div>}</>;
+}

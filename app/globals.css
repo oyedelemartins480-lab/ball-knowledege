@@ -9,7 +9,7 @@ body { margin: 0; min-height: 100dvh; font: 400 17px/1.5 var(--body), system-ui,
 h1, h2, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { display: block; }
 .display, h1, h2.big { font-family: var(--display), "Arial Narrow", sans-serif; font-weight: 800; }

@@ -3,7 +3,7 @@ import { holdHours, site } from "../lib/config";
 import { signPath } from "../lib/tokens";
 
 export type Template = "confirm" | "already-on-list" | "name-held" | "friend-joined" | "recruiter-badge" | "beta-invite" | "we-are-open" | "cup-reminder" | "deleted";
-export type Data = { username: string; club: string; friend?: string; friendClub?: string; friends?: string; confirmUrl: string; loginUrl: string; manageUrl: string };
+export type Data = { username: string; club: string; friend?: string; friendClub?: string; friends?: string; event?: string; date?: string; time?: string; confirmUrl: string; loginUrl: string; manageUrl: string };
 type Mail = { subject: string; html: string; text: string; canUnsubscribe: boolean };
 // Every email is a moment on the same pitch. "scene" names the drawing at the top.
 type Parts = {
@@ -29,9 +29,9 @@ export const templates: Record<Template, (d: Data) => Parts> = {
     why: "Didn't ask for this? Ignore it. Nothing has changed.",
   }),
   "name-held": (d) => ({
-    subject: `${d.username} is yours`, preview: `Held until we open on ${site.openDay}.`,
+    subject: `${d.username} is yours`, preview: "Held for you until we open.",
     scene: "held", query: { c: d.club }, title: `${d.username} is yours.`,
-    body: [`You're playing for ${clubName(d.club)}, and the name is held until we open on ${site.openDay}.`, "Every friend who joins from your link moves your fanbase up the table. Send it to the group chat that argues the most."],
+    body: [`You're playing for ${clubName(d.club)}, and the name is held until we open.`, "Every friend who joins from your link moves your fanbase up the table. Send it to the group chat that argues the most."],
     button: ["Share my shirt", `${site.url}/me`], why: "You got this because you joined the waitlist.", unsubscribe: true,
   }),
   "friend-joined": (d) => ({
@@ -47,22 +47,22 @@ export const templates: Record<Template, (d: Data) => Parts> = {
     button: ["See my page", `${site.url}/me`], why: "You asked to hear when friends join.", unsubscribe: true,
   }),
   "beta-invite": (d) => ({
-    subject: "You're in the test squad", preview: `Play a day early, on ${site.betaDay}.`,
-    scene: "corner", left: true, title: "You start a day early.",
-    body: [`You asked for a test seat, ${d.username}, and you've got one. The first rooms open on ${site.betaDay}.`, "Things will break. When they do, reply to this email and tell us what happened and which phone you're using."],
-    button: ["Open my page", d.loginUrl], why: "You got this because you asked for a test seat.", unsubscribe: true,
+    subject: "You're in the test squad", preview: "Play before everyone else.",
+    scene: "corner", left: true, title: "You start early.",
+    body: [`You asked for a test seat, ${d.username}, and you've got one. Your page is open to you now.`, "Things will break. When they do, reply to this email and tell us what happened and which phone you're using."],
+    button: ["Start playing", d.loginUrl], why: "You got this because you asked for a test seat.", unsubscribe: true,
   }),
   "we-are-open": (d) => ({
     subject: `We're open. ${d.username} is waiting`, preview: "Today's five questions are live.",
     scene: "kick-off", title: "Kick-off.",
     body: [`Your name is on the shirt, ${d.username}. Today's five questions are the same for everyone, and you get one try.`],
-    button: ["Play today's questions", site.url], why: "You asked us to tell you when we open.", unsubscribe: true,
+    button: ["Play today's questions", `${site.url}/daily`], why: "You asked us to tell you when we open.", unsubscribe: true,
   }),
-  "cup-reminder": () => ({
-    subject: "The Boxing Day Cup is today", preview: "Live rooms around the kick-offs.",
-    scene: "cup", title: `${site.cupShort}. Cup day.`,
-    body: ["Live Showdowns run around today's Premier League kick-offs. Ten questions, up to 100 players a room, one podium.", "Play one and the Boxing Day badge is yours."],
-    button: ["See today's Showdowns", site.url], why: "You asked for one reminder about the Cup.", unsubscribe: true,
+  "cup-reminder": (d) => ({
+    subject: `${d.event} is today`, preview: `First kick-off at ${d.time}.`,
+    scene: "cup", query: { d: d.date ?? "" }, title: `${d.date}. Cup day.`,
+    body: [`Live Showdowns start at ${d.time}. Ten questions, up to 100 players a room, one podium.`, "Play one and the Cup Player badge is yours."],
+    button: ["See today's kick-offs", `${site.url}/showdowns`], why: "You asked for one reminder about the Cup.", unsubscribe: true,
   }),
   deleted: () => ({
     subject: "Your details are deleted", preview: "Your name is free for someone else.",

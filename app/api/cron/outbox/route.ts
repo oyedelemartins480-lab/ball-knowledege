@@ -1,13 +1,16 @@
-import { pool } from "@/lib/db";
 import { json } from "@/lib/http";
+import { sweepRooms } from "@/lib/game";
 import { flushOutbox } from "@/lib/outbox";
+import { sendReminders } from "@/lib/push";
+import { weeklyBadges } from "@/lib/rewards";
+import { nightly } from "@/lib/tick";
 import { same } from "@/lib/tokens";
 export const maxDuration = 60;
-// Sends anything still waiting and clears out old rows.
+// Runs once a night: clears out old rows, pays last week's badges and sends anything still waiting.
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || !same(req.headers.get("authorization") ?? "", `Bearer ${secret}`)) return json({ error: "no" }, 401);
-  await pool.query("delete from app.rate_limits where window_start < now() - interval '2 days'");
-  await pool.query("delete from app.waitlist where confirmed_at is null and hold_expires_at < now() - interval '7 days'");
-  return json(await flushOutbox(100));
+  const jobs = { sweepRooms, nightly, weeklyBadges, sendReminders }, failed: string[] = [];
+  for (const [name, job] of Object.entries(jobs)) try { await job(); } catch (e) { failed.push(name); console.error("nightly job failed", name, e); } // one broken job never stops the rest
+  return json({ ...(await flushOutbox(100)), failed });
 }

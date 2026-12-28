@@ -1,0 +1,14 @@
+import { TextPage } from "@/components/TextPage";
+import { levels, tiers } from "@/lib/score";
+export const metadata = { title: "How it works" };
+export default function Page() {
+  return <TextPage title="How it works." intro="No tutorial needed. This is for people who like to know the rules.">
+    <h2>Scoring a question</h2><p>A right answer is worth 500 points, plus up to 500 more for speed. Answer straight away and you get close to the full 1,000. Answer with a second left and you get a little over 500. From your third right answer in a row, each one adds 100. Wrong or late scores nothing. You never lose points.</p>
+    <h2>The games</h2><p><b>Daily Ball Check.</b> Five questions, the same for everyone, one try. New ones at midnight, Lagos time.</p><p><b>Showdowns.</b> Rooms of up to 100, every night at 8pm and 10pm.</p><p><b>Quick play.</b> A live room with whoever is around. It starts 20 seconds after the second player sits down.</p><p><b>Private rooms.</b> You pick the topic and share the code.</p><p><b>Practice.</b> Ten questions on one topic, for half the XP and up to 1,000 XP a day.</p>
+    <h2>Ranks</h2><p>XP comes from every game and never expires.</p><div className="scroll"><table><tbody>{tiers.map((t) => <tr key={t.id}><td>{t.name}</td><td className="num">{t.xp.toLocaleString("en-NG")} XP</td></tr>)}<tr><td>GOAT</td><td className="num">Top 100 by rating</td></tr></tbody></table></div>
+    <h2>Rating</h2><p>Your rating starts at 1,200 and only moves in quick play and Showdowns. Finish above stronger players and it jumps. Finish below weaker ones and it drops. Your first ten games move it faster.</p>
+    <h2>Degrees</h2><p>Every right answer counts towards a degree in its topic, and in a club if the question is about one. You can&apos;t buy a degree, and we never take one back.</p><div className="scroll"><table><thead><tr><th>Degree</th><th className="num">Right answers</th><th className="num">Accuracy</th></tr></thead><tbody>{levels.map((l) => <tr key={l.level}><td>{l.name}</td><td className="num">{l.correct}{l.hard ? `, ${l.hard} hard` : ""}</td><td className="num">{l.accuracy ? `${l.accuracy}%` : "Any"}</td></tr>)}</tbody></table></div>
+    <h2>Streaks</h2><p>Any game keeps your streak alive for the day. Every fifth day in a row earns a freeze, which covers one missed day by itself. You can hold one.</p>
+    <h2>Club Wars and Campus Wars</h2><p>We rank clubs and schools by average points per question, so size doesn&apos;t win. You need three players in a week to be ranked. Tables start again every Monday.</p>
+    <h2>How questions are checked</h2><p>Every question has a source, and a person approves it before it goes live. Think one is wrong? Report it from the answers page. Three reports take it down until we&apos;ve checked it again.</p></TextPage>;
+}

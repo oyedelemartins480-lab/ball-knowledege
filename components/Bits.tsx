@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/config";
-export const Logo = () => <Link href="/" className="logo display">{site.name}</Link>;
+export const Logo = ({ href = "/" }: { href?: string }) => <Link href={href} className="logo display">{site.name}</Link>;
 /** A short message on a full green page. */
 export function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="pitch" style={{ minHeight: "100dvh" }}><header className="wrap top"><Logo /></header><main className="narrow center"><h1>{title}</h1>{children}</main></div>;

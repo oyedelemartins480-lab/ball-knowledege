@@ -16,7 +16,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem("bk_seen") ?? 
 // Remember the last 45 of 60, so a replay always brings new questions.
 const remember = (ids: string[]) => { try { localStorage.setItem("bk_seen", JSON.stringify([...read().filter((x) => !ids.includes(x)), ...ids].slice(-45))); } catch {} };
 
-export function Quiz() {
+export function Quiz({ open = false }: { open?: boolean }) {
   const [set, setSet] = useState<Set3 | null>(null), [i, setI] = useState(0), [pick, setPick] = useState<number | null | undefined>(undefined);
   const [result, setResult] = useState<{ answer: number; fact?: string | null } | null>(null);
   const [left, setLeft] = useState(limit), [score, setScore] = useState(0), [over, setOver] = useState(false);
@@ -56,7 +56,7 @@ export function Quiz() {
     <div className="quiz"><div className="score" role="status">
       <p className="display">{score} out of 3</p><p>{verdicts[score]}</p>
       <Link className="btn" href="/waitlist" onClick={() => { try { sessionStorage.setItem("bk_score", String(score)); } catch {} }}>Claim my name</Link>
-      <button className="plain" onClick={load}>Give me three new ones</button>
+      {open ? <Link href="/daily" style={{ lineHeight: "48px" }}>Play today&apos;s five first</Link> : <button className="plain" onClick={load}>Give me three new ones</button>}
     </div></div>
   );
   const q = set.questions[i], out = pick === null;

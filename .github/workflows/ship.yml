@@ -19,6 +19,9 @@ jobs:
       ADMIN_PASSWORD: test-password-123
       RACE_MINIMUM: 5
       EMAIL_DAILY_LIMIT: 100000
+      GOOGLE_CLIENT_ID: test-client
+      GOOGLE_CLIENT_SECRET: test-secret
+      GOOGLE_TOKEN_URL: http://localhost:4010/token
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
