@@ -1,0 +1,49 @@
+/* Night match: the app under floodlights. The front page, help pages and staff pages stay in daylight. */
+.btn, .btn.line, .pinkish, .notice, .offline, .bell i, .podium .p1 div, .standings .me { color: #06291B; }
+.night { --ink: #F1FAF5; --muted: #A9C4B5; --line: #456353; --tint: #143A2B; --pitch: #4BD69A; --bad: #FF8A8A; --surface: #071E15; color: var(--ink); }
+.night .white, .night .sheet { background: var(--surface); color: var(--ink); }
+.night .pitch, .night.pitch { background: linear-gradient(#031009, #0A3725 420px, #0A3725); }
+.night .btn.line { background: transparent; color: var(--ink); border-color: #7FA08F; } .night .btn.line:hover { background: var(--tint); }
+.night .btn.dark { background: #06291B; color: #fff; }
+.night .input, .night .choices label { background: #0C2A1E; color: var(--ink); } .night option { background: #0C2A1E; }
+.night .choices label:has(:checked), .night .club:has(:checked) { background: var(--tint); border-color: var(--pink); } .night .club:hover { background: #0F3124; }
+.night .choices input, .night .check input { accent-color: var(--pink); }
+.night .tabs { background: #04140D; border-top-color: #23473A; } .night .tabs a[aria-current] svg { stroke: var(--pink); }
+.night .ticket { border-color: #456353; background: #0B2A1E; } .night .ticket.pinkish { background: var(--pink); border-color: var(--pink); color: #06291B; }
+.night .cert { --ink: #06291B; --muted: #48604F; --pitch: #0B5A3C; background: #E4F4EA; color: var(--ink); }
+.night .table .me, .night .wars .me, .night .ladder .me { color: #06291B; } .night .table .me small, .night .ladder .me span { color: #06291B !important; } .night .wars .me .bar { background: #ffffff80; } .night .wars .me .bar i { background: #06291B; }
+.night .table li, .night .wars li, .night .ladder li { border-bottom-color: #23473A; }
+.night .calendar .played { color: #04140D; } .night .calendar .missed { background: #0F3124; } .night .calendar .later { color: #7F9A8C; }
+.night .bar { background: #1A4635; } .night .white .marks .yes { background: var(--pink); border-color: var(--pink); }
+.night .podium div { color: #06291B; } .night .gridmarks { text-shadow: none; }
+
+.nighthero { background: linear-gradient(#020B08, #0A3725); }
+.quiz.night { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 600px; padding: 8px 14px 14px; overflow: hidden; border-radius: 16px; background: #04140D; color: #fff; box-shadow: 0 0 0 1px #23473A, 0 30px 80px rgb(0 0 0 / .45); } .quiz.night > :not(.stadium) { position: relative; z-index: 1; } .quiz.night h2 { min-height: 0; margin: 0; } .quiz.night .board { min-height: 84px; } .quiz.night .score { flex: none; min-height: 0; padding-top: 18px; text-align: center; text-shadow: 0 2px 12px #020B08; } .quiz.night .score .btn { text-shadow: none; } .quiz.night .playtop { font-weight: 500; } .noclock { min-height: 46px; margin-bottom: 10px; text-align: center; text-shadow: 0 1px 8px #03130C; }
+
+/* The stadium */
+.stadium { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; } .stadium.fixed { position: fixed; }
+.backdrop { position: relative; isolation: isolate; overflow: hidden; } .backdrop > :not(.stadium, .mouth) { position: relative; z-index: 1; }
+.backdrop.narrow { max-width: none; } .mouth.far { position: absolute; left: 50%; bottom: 0; width: min(74vw, 520px); height: 190px; transform: translateX(-50%); pointer-events: none; }
+.live:has(.match) > header, .live:has(.resulttop) > header, .live:has(.momentstage) > header { display: none; }
+.homestage { margin-top: -72px; padding-top: 72px; } .app > header { position: relative; z-index: 2; } .homestage + .sheetup { margin-top: 0; }
+.homehead { min-height: 330px; padding-bottom: 0; } .homehead > div { padding-bottom: 26px; text-shadow: 0 2px 16px #021009; } .homestage .headshirt { margin-bottom: -4px; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .5)); }
+.match { position: relative; display: flex !important; flex-direction: column; width: 100%; max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); overflow: hidden; }
+.match > :not(.stadium, .tunnel) { position: relative; z-index: 1; }
+.match .playtop .between { gap: 12px; } .soundbtn { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -10px; border: 0; background: none; color: #fff; }
+.board { min-height: 118px; padding-top: 6px; text-align: center; text-shadow: 0 2px 12px #020B08, 0 0 3px #020B08; } .board .level { color: #D3EBDD; font-size: 16px; } .board .ask { min-height: 0; font-size: clamp(22px, 6.4vw, 31px); text-wrap: balance; } .board .ask.big { margin-top: 20px; font-family: var(--display); font-size: 74px; line-height: .9; }
+.mouth { flex: 1 1 190px; min-height: 128px; max-height: 330px; }
+.takers { padding-top: 6px; min-height: 292px; } .takers .clock { margin: 0 0 10px; text-shadow: 0 2px 10px #03130C; } .takers .clock .bar { background: #ffffff40; } .takers .clock .bar i { background: #fff; } .takers .hurry .display { color: var(--pink); } .takers .hurry .bar i { background: var(--pink); }
+.corners { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .corners .option { flex-direction: column; justify-content: center; gap: 0; min-height: 74px; padding: 8px 10px; border-color: #ffffffb8; background: #06291BE8; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; } .corners .option b { font-size: 14px; font-weight: 500; } .corners .option:hover:not([aria-disabled=true]) { background: #0D4A32; }
+.corners .option.picked { border-color: var(--pink); background: var(--pink); color: #06291B; } .corners .option.right { border-color: #fff; background: #fff; color: #06291B; } .corners .option.wrong { border-color: #FF8A8A; background: #4A1014F2; color: #fff; } .corners:has(.right) .option:not(.right, .wrong) { opacity: .5; }
+.shout { margin: 0 0 8px; font-size: 54px; line-height: .92; text-align: center; text-shadow: 0 3px 16px #03130C; animation: pop .35s cubic-bezier(.2, 0, 0, 1); } .shout.in { color: var(--pink); }
+.takers .after { margin-top: 10px; text-align: center; text-shadow: 0 1px 8px #03130C; } .takers .after .btn { text-shadow: none; } .told { text-align: center; text-shadow: 0 1px 8px #03130C; } .takers .standings { margin-top: 8px; padding: 6px; border-radius: 12px; background: #04140DE0; animation: rise .3s cubic-bezier(.2, 0, 0, 1); } .takers .standings li { min-height: 42px; padding: 3px 10px; }
+.tunnel { position: fixed; inset: 0; z-index: 4; overflow: hidden; } .tunnel svg { position: absolute; left: 50%; top: 46%; width: 100vmax; height: 100vmax; margin: -50vmax; overflow: visible; animation: walk 1.7s cubic-bezier(.6, 0, .9, .4) forwards; } @keyframes walk { from { transform: scale(.34); } to { transform: scale(13); } } .tunnel-text { position: absolute; inset: auto 0 17%; text-align: center; font-size: 20px; font-weight: 700; } .tunnel .kick { font-size: 190px; }
+.live .lobby { position: relative; z-index: 1; } .lobby .btn.line { background: #04140D; } .lobby .squadlist, .lobby h2 { text-shadow: 0 1px 6px #03130C; }
+.resulttop { padding-top: 26px !important; } .resulttop h1, .resulttop .soft { text-shadow: 0 3px 18px #021009; } .resulttop > ol, .resulttop > p, .resulttop > h1 { max-width: 440px; margin-inline: auto; }
+.momentstage { display: grid; min-height: 100dvh; } .momentstage .huge { text-shadow: 0 4px 30px #021009; } .momentstage .cert { box-shadow: 0 18px 50px rgb(0 0 0 / .55); }
+@media (max-height: 700px) { .board { min-height: 92px; } .corners .option { min-height: 60px; font-size: 16px; } .takers { min-height: 236px; } .mouth { min-height: 104px; } .shout { font-size: 42px; } .takers .clock .display { font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { .shout, .tunnel svg, .takers .standings { animation: none; } }
+.night .pills [aria-current], .night .seg [aria-current], .night .pinkish { color: #06291B; }
+@media (max-width: 899px) { .nighthero h1 { font-size: clamp(46px, 13.4vw, 62px); } .nighthero h1 br { display: none; } .quiz.night { min-height: 540px; } .quiz.night .board { min-height: 74px; } .quiz.night .mouth { min-height: 116px; flex-basis: 150px; } .noclock { min-height: 30px; margin-bottom: 6px; } }
+/* Headings sit on a darkened ground, so they read in bright sun. */
+.backdrop::after { content: ""; position: absolute; inset: 0; z-index: 0; background: rgb(2 14 9 / .45); pointer-events: none; } .homestage .soft, .resulttop .soft { color: #E3F3EA; }

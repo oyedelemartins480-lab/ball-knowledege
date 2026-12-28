@@ -11,14 +11,16 @@ import { Copy, Go, Sheet } from "../Client";
 import { Shirt } from "../Shirt";
 import { Clock, Marks, Options } from "./Question";
 import { ResultView } from "./Result";
+import { joined, missed as wide, Canvas, SoundButton, Tunnel, useStadium } from "./Stage";
+import * as sound from "@/lib/sound";
 
 const kinds = { private: "Private room", public: "Quick play", showdown: "Showdown" } as Record<string, string>;
 /**
  * The server says what is happening and how long until that changes. This asks again at that moment.
  * Nothing here decides a score, a clock or an answer.
  */
-export function Room({ code, base, guest, name }: { code: string; base: string; guest: boolean; name: string }) {
-  const router = useRouter();
+export function Room({ code, base, guest, name, club }: { code: string; base: string; guest: boolean; name: string; club: string }) {
+  const router = useRouter(), pitch = useStadium(club);
   const [s, setS] = useState<RoomState | null>(null), [gone, setGone] = useState(""), [offline, setOffline] = useState(false), [pick, setPick] = useState<{ n: number; pick: number } | null>(null), [error, setError] = useState("");
   const [marks, setMarks] = useState<(boolean | null)[]>([]), [before, setBefore] = useState<number | null>(null), [missed, setMissed] = useState<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined), shift = useRef(0), alive = useRef(true), fails = useRef(0), busy = useRef(false), lastPlace = useRef<{ n: number; place: number | null }>({ n: -1, place: null }), seenN = useRef(-1);
@@ -64,9 +66,22 @@ export function Room({ code, base, guest, name }: { code: string; base: string; 
   const [, redraw] = useState(0), opens = s?.phase === "question" ? s.opensAt! - shift.current : 0;
   useEffect(() => { const wait = opens - Date.now(); if (opens && wait > 0) { const t = setTimeout(() => redraw((x) => x + 1), wait); return () => clearTimeout(t); } }, [opens]);
 
+  // Everyone's shot is taken together, at the reveal.
+  const [landed, setLanded] = useState(-1), [table, setTable] = useState(-1), shotN = useRef(-1), revealed = s?.phase === "reveal" ? s.question!.n : -1;
+  useEffect(() => {
+    if (revealed < 0 || shotN.current === revealed || !s?.reveal) return;
+    shotN.current = revealed;
+    const r = s.reveal, show = () => setLanded(revealed), later = setTimeout(() => setTable(revealed), 2600);
+    if (r.pick === null) { show(); if (s.joined) { sound.whistle(true); sound.groan(); } } else pitch.shoot(r.pick, r.pick === r.answer, show);
+    return () => clearTimeout(later);
+  }, [revealed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openN = s?.phase === "question" ? s.question!.n : -1;
+  useEffect(() => { if (openN >= 0) { pitch.reset(); sound.murmur(0.2); } }, [openN, pitch]);
+  useEffect(() => { sound.wake(); sound.murmur(0.1); return () => sound.quiet(); }, []);
+
   async function answer(n: number, choice: number) {
     if (pick?.n === n) return;
-    setPick({ n, pick: choice }); setError("");
+    setPick({ n, pick: choice }); setError(""); sound.wake(); sound.tap(); sound.buzz(12);
     for (let i = 0; i < 3; i++) {
       const r = await send("/api/play", { do: "room-answer", code, n, pick: choice });
       if (r.ok) return ask();
@@ -77,32 +92,30 @@ export function Room({ code, base, guest, name }: { code: string; base: string; 
   if (gone || s?.phase === "void") return <main className="narrow center"><h1>{gone ? "Full time here." : "Game called off."}</h1><p className="soft">{gone || (s?.voidReason ?? "This room was cancelled.")} Your streak is safe.</p><Link className="btn" href="/play">Find another game</Link></main>;
   if (!s) return <main className="narrow center"><p role="status">Finding the room…</p>{offline && <p>No connection. Still trying.</p>}</main>;
   if (s.removed) return <main className="narrow center"><h1>Substituted.</h1><p className="soft">The host removed you from this room.</p><Link className="btn" href="/play">Find another game</Link></main>;
-  if (s.phase === "finished") return s.result ? <ResultView result={s.result} base={base} guest={guest} name={name} /> : <main className="narrow center"><h1>This one is over.</h1><Link className="btn" href="/play">Find another game</Link></main>;
+  if (s.phase === "finished") return s.result ? <ResultView result={s.result} base={base} guest={guest} name={name} club={club} /> : <main className="narrow center"><h1>This one is over.</h1><Link className="btn" href="/play">Find another game</Link></main>;
   const late = offline && <p className="offline" role="alert">Reconnecting. The clock is still running, so hold on.</p>;
   const leave = <Sheet label="Leave" title="Leave this game?" className="plain small">{() => <><p>{s.phase === "lobby" ? "You can come back until kick-off." : "Questions you miss score nothing. You can come back while the game is still on."}</p><button className="btn" onClick={async () => { await send("/api/play", { do: "leave", code }); router.push("/play"); }}>Leave the game</button></>}</Sheet>;
 
-  if (s.phase === "lobby") return <Lobby s={s} code={code} base={base} name={name} late={late} leave={leave} ask={ask} shift={shift.current} />;
-  if (s.phase === "countdown" || (s.question && s.opensAt && s.opensAt - Date.now() - shift.current > 5)) return <main className="narrow center">{late}<KickOff at={s.opensAt! - shift.current} first={!s.question || s.question.n === 0} n={(s.question?.n ?? 0) + 1} total={s.question?.total ?? 10} /><p className="soft">{topicById(s.topic).name}. {s.count} in the room.</p></main>;
-  const q = s.question!, mine = pick?.n === q.n ? pick.pick : s.myPick ?? s.reveal?.pick ?? null;
-  const r = s.reveal, moved = r?.place && before ? before - r.place : 0;
-  return <main className="narrow play">
-    {late}
-    <div className="playtop"><Marks marks={marks.slice(0, r ? q.n + 1 : q.n)} total={q.total} />{leave}</div>
+  if (s.phase === "lobby") return <><Canvas pitch={pitch} fixed /><Lobby s={s} code={code} base={base} name={name} late={late} leave={leave} ask={ask} shift={shift.current} /></>;
+  const early = !!s.question && !!s.opensAt && s.opensAt - Date.now() - shift.current > 5, walk = s.phase === "countdown" || (early && s.question!.n === 0);
+  const q = s.question, r = s.reveal && landed === q?.n ? s.reveal : undefined, mine = !q ? null : pick?.n === q.n ? pick.pick : s.myPick ?? s.reveal?.pick ?? null, moved = r?.place && before ? before - r.place : 0;
+  return <main className="match">
+    <Canvas pitch={pitch} fixed />{late}
+    {walk && <Tunnel ms={s.opensAt! - shift.current - Date.now()}><KickOff at={s.opensAt! - shift.current} /></Tunnel>}
+    <div className="playtop"><Marks marks={marks.slice(0, r ? q!.n + 1 : q?.n ?? 0)} total={q?.total ?? 10} /><span className="between">{leave}<SoundButton /></span></div>
     {missed.length > 0 && <p className="notice" role="status">You&apos;re back. You missed question {missed.join(", ")}.</p>}
-    <section className="card-q">
-      <p className="muted level">Question {q.n + 1} of {q.total}</p>
-      <h1 className="ask">{q.text}</h1>
-      {!r && <Clock key={q.n} left={Math.max(0, s.endsAt! - Date.now() - shift.current)} total={timing.answer} run />}
-      {r && <div className="clock told"><span className="display">{!s.joined ? "Answer" : r.points ? `+${r.points}` : r.pick === null ? "No answer" : "Missed"}</span><div className="bar" aria-hidden="true"><i key={q.n} style={{ animation: `drain ${s.nextIn + timing.early}ms linear forwards`, ["--from" as string]: 1 }} /></div></div>}
-      <Options options={q.options} pick={mine} answer={r?.answer} disabled={!s.joined || mine !== null || !!r} onPick={(x) => answer(q.n, x)} />
+    <div className="board">{q && (early ? !walk && <h1 className="ask big">{q.n + 1 === q.total ? "Last one." : `Question ${q.n + 1}`}</h1> : <><p className="level">Question {q.n + 1} of {q.total}</p><h1 className="ask">{joined(q.text)}</h1></>)}</div>
+    <div ref={pitch.mouth} className="mouth" />
+    <div className="takers">{q && !early && <>
+      {r ? <p className={`shout display${r.points ? " in" : ""}`}>{!s.joined ? "The answer" : r.points ? `Goal! +${r.points}` : r.pick === null ? "No shot" : wide(r.pick)}</p> : <Clock key={q.n} left={Math.max(0, (s.endsAt ?? 0) - Date.now() - shift.current)} total={timing.answer} run={!s.reveal} onTick={(x) => pitch.tension(x <= 5 ? 1 : 1 - x / 18)} />}
+      {r && table === q.n ? <><p className="told"><b>{q.options[r.answer]}.</b> {r.bonus && "Streak bonus included. "}{r.fact}</p><Standings rows={r.top} me={s.joined && r.place ? { place: r.place, score: r.score, moved } : null} /></>
+        : <Options options={q.options} pick={mine} answer={r?.answer} disabled={!s.joined || mine !== null || !!s.reveal} onPick={(x) => answer(q.n, x)} />}
       <div className="after" role="status">
         {!s.joined && !r && <p>You&apos;re watching this one.</p>}
-        {!r && mine !== null && <p><b>Locked in.</b> {s.answered} of {s.count} have answered.</p>}
+        {!s.reveal && mine !== null && <p><b>Ball&apos;s on the spot.</b> {s.answered} of {s.count} have answered.</p>}
         {error && !r && <p><b>{error}</b></p>}
-        {r && <p>{r.bonus && <b>Streak bonus included. </b>}{r.fact} {r.right} of {r.players} got it.</p>}
-      </div>
-    </section>
-    {r && <Standings rows={r.top} me={s.joined && r.place ? { place: r.place, score: r.score, moved } : null} />}
+        {r && table !== q.n && <p>{r.right} of {r.players} scored.</p>}
+      </div></>}</div>
   </main>;
 }
 export function Standings({ rows, me }: { rows: Row[]; me: { place: number; score: number; moved: number } | null }) {
@@ -110,10 +123,11 @@ export function Standings({ rows, me }: { rows: Row[]; me: { place: number; scor
   return <ol className="standings">{rows.map((r) => <li key={r.name + r.place} className={r.me ? "me" : ""}><span className="display">{r.place}</span><Shirt club={clubById(r.club)} width={6} outline="#06291B" /><b>{r.me ? "You" : r.name}</b>{r.me && <small>{move}</small>}<span>{r.score.toLocaleString("en-NG")}</span></li>)}
     {me && !shown && <li className="me"><span className="display">{me.place}</span><i /><b>You</b><small>{move}</small><span>{me.score.toLocaleString("en-NG")}</span></li>}</ol>;
 }
-function KickOff({ at, first, n, total }: { at: number; first: boolean; n: number; total: number }) {
+function KickOff({ at }: { at: number }) {
   const [left, set] = useState(Math.ceil((at - Date.now()) / 1000));
   useEffect(() => { const t = setInterval(() => set(Math.ceil((at - Date.now()) / 1000)), 100); return () => clearInterval(t); }, [at]);
-  return first ? <p className="kick display" role="timer" key={left}>{left > 0 && left <= 3 ? left : left > 3 ? "Ready?" : "Go"}</p> : <h1>{n === total ? "Last one." : `Question ${n}`}</h1>;
+  useEffect(() => { if (left > 0 && left <= 3) { sound.heartbeat(); sound.murmur(1 - left / 4); } else if (left <= 0) sound.whistle(true); }, [left]);
+  return <p className="kick display" role="timer" key={left}>{left > 0 && left <= 3 ? left : left > 3 ? "Ready?" : ""}</p>;
 }
 function Lobby({ s, code, base, name, late, leave, ask, shift }: { s: RoomState; code: string; base: string; name: string; late: React.ReactNode; leave: React.ReactNode; ask: () => void; shift: number }) {
   const [left, setLeft] = useState<number | null>(null), router = useRouter();

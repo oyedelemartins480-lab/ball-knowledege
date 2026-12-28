@@ -19,7 +19,7 @@ export default async function Landing() {
   const button = open ? ["/home", "Play now"] : ["/waitlist", "Claim my name"];
   return (
     <>
-      <div className="pitch">
+      <div className="pitch nighthero">
         <header className="wrap top"><Logo /><nav className="topright"><Link href="/how-it-works" className="wide">How it works</Link><Link href={open ? "/home" : "/waitlist"}>{open ? "Play now" : "Claim your name"}</Link></nav></header>
         <main className="wrap hero">
           <div><h1>You say you know ball? Prove&nbsp;it.</h1><p className="soft">Three questions. No sign-up. See what you score, then {open ? "play for real" : "claim your name"}.</p></div>

@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import { Clock, Options } from "./game/Question";
+import { Canvas, joined, missed, SoundButton, useStadium } from "./game/Stage";
+import * as sound from "@/lib/sound";
 import { useCallback, useEffect, useRef, useState } from "react";
 type Question = { id: string; q: string; options: string[]; answer?: number; fact?: string };
 type Set3 = { token: string | null; questions: Question[] };
@@ -20,9 +23,9 @@ export function Quiz({ open = false }: { open?: boolean }) {
   const [set, setSet] = useState<Set3 | null>(null), [i, setI] = useState(0), [pick, setPick] = useState<number | null | undefined>(undefined);
   const [result, setResult] = useState<{ answer: number; fact?: string | null } | null>(null);
   const [left, setLeft] = useState(limit), [score, setScore] = useState(0), [over, setOver] = useState(false);
-  const next = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null), pitch = useStadium("other"), [landed, setLanded] = useState(false);
   const load = useCallback(async () => {
-    setSet(null); setI(0); setPick(undefined); setResult(null); setLeft(limit); setScore(0); setOver(false);
+    setSet(null); setLanded(false); setI(0); setPick(undefined); setResult(null); setLeft(limit); setScore(0); setOver(false);
     try {
       const r = await fetch(`/api/quiz?seen=${read().join(",")}`, { signal: AbortSignal.timeout(5000) });
       const { quiz } = await r.json();
@@ -34,48 +37,36 @@ export function Quiz({ open = false }: { open?: boolean }) {
 
   const answer = useCallback(async (n: number | null) => {
     if (!set || pick !== undefined) return;
-    setPick(n);
+    setPick(n); sound.wake(); if (n !== null) sound.tap();
     const q = set.questions[i];
     let r: { answer: number; fact?: string | null } | null = q.answer === undefined ? null : { answer: q.answer, fact: q.fact };
     for (let tries = 0; !r && tries < 2; tries++) try {
       const res = await fetch("/api/quiz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: set.token, n: i, pick: n }), signal: AbortSignal.timeout(6000) });
       if (res.ok) r = await res.json(); else if (res.status === 410) return load();
     } catch {}
-    if (!r) return setResult({ answer: -1, fact: "We lost the connection on that one, so it doesn't count against you." });
+    if (!r) { setLanded(true); return setResult({ answer: -1, fact: "We lost the connection on that one, so it doesn't count against you." }); }
     if (r.answer === n) setScore((s) => s + 1);
     setResult(r);
-  }, [set, i, pick, load]);
+    if (n === null) { sound.whistle(true); setLanded(true); } else pitch.shoot(n, r.answer === n, () => setLanded(true));
+  }, [set, i, pick, load, pitch]);
 
   const ticking = !!set && i > 0 && pick === undefined && !over;
   useEffect(() => { if (!ticking) return; const t = setInterval(() => setLeft((x) => x - 1), 1000); return () => clearInterval(t); }, [ticking]);
   useEffect(() => { if (ticking && left <= 0) answer(null); }, [ticking, left, answer]);
-  useEffect(() => { if (result) next.current?.focus({ preventScroll: true }); }, [result]);
+  useEffect(() => { if (landed) next.current?.focus({ preventScroll: true }); }, [landed]);
+  useEffect(() => () => sound.quiet(), []);
 
-  if (!set) return <div className="quiz"><div className="score" role="status"><p className="muted">Picking your three questions…</p></div></div>;
-  if (over) return (
-    <div className="quiz"><div className="score" role="status">
-      <p className="display">{score} out of 3</p><p>{verdicts[score]}</p>
-      <Link className="btn" href="/waitlist" onClick={() => { try { sessionStorage.setItem("bk_score", String(score)); } catch {} }}>Claim my name</Link>
-      {open ? <Link href="/daily" style={{ lineHeight: "48px" }}>Play today&apos;s five first</Link> : <button className="plain" onClick={load}>Give me three new ones</button>}
-    </div></div>
-  );
-  const q = set.questions[i], out = pick === null;
-  return (
-    <div className="quiz">
-      <div className="row"><span>Question {i + 1} of 3</span><span>{i === 0 ? "No clock on this one" : out ? "Time up" : `${Math.max(left, 0)} seconds`}</span></div>
-      <div className="bar"><i style={{ transform: `scaleX(${i === 0 ? 1 : Math.max(left, 0) / limit})` }} /></div>
-      <p className="muted level">{levels[i]}</p>
-      <h2>{q.q}</h2>
-      <div className="options">
-        {q.options.map((label, n) => {
-          const right = result?.answer === n, wrong = !!result && n === pick && !right && result.answer >= 0;
-          return <button key={q.id + n} className={`option${right ? " right" : wrong ? " wrong" : pick === n ? " picked" : ""}`} aria-disabled={pick !== undefined} onClick={() => answer(n)}><span>{label}</span><b>{right ? (pick === n ? "Correct" : "Answer") : wrong ? "Wrong" : ""}</b></button>;
-        })}
-      </div>
-      <div className="after" role="status">{result && <>
-        <p>{result.answer >= 0 && <b>{result.answer === pick ? "You know ball. " : out ? "Too slow. " : "Missed it. "}</b>}{result.fact}</p>
-        <button ref={next} className="btn full" onClick={() => { if (i === 2) return setOver(true); setI(i + 1); setPick(undefined); setResult(null); setLeft(limit); }}>{i === 2 ? "See my score" : "Next question"}</button>
-      </>}</div>
-    </div>
-  );
+  const q = set?.questions[i], out = pick === null, seen = landed ? result : null;
+  return <div className="quiz night"><Canvas pitch={pitch} />
+    <div className="playtop"><span>{over ? "Full time" : q ? `Question ${i + 1} of 3. ${levels[i]}` : ""}</span><SoundButton /></div>
+    {over ? <div className="score" role="status"><p className="display">{score} out of 3</p><p>{verdicts[score]}</p>
+        <Link className="btn" href="/waitlist" onClick={() => { try { sessionStorage.setItem("bk_score", String(score)); } catch {} }}>Claim my name</Link>
+        {open ? <Link href="/daily" style={{ lineHeight: "48px" }}>Play today&apos;s five first</Link> : <button className="plain" onClick={load}>Give me three new ones</button>}</div>
+      : <div className="board">{q ? <h2 className="ask">{joined(q.q)}</h2> : <p role="status">Picking your three questions…</p>}</div>}
+    <div ref={pitch.mouth} className="mouth" />
+    {!over && <div className="takers">{q && <>
+      {seen ? <p className={`shout display${seen.answer === pick ? " in" : ""}`}>{seen.answer < 0 ? "Replay it" : seen.answer === pick ? "Goal!" : out ? "Time up" : missed(pick ?? null)}</p> : i === 0 ? <p className="noclock">Pick a corner. No clock on this one.</p> : <Clock key={q.id} left={limit * 1000} total={limit * 1000} run={pick === undefined} />}
+      <Options options={q.options} pick={pick ?? null} answer={seen ? seen.answer : undefined} disabled={pick !== undefined} onPick={answer} />
+      <div className="after" role="status">{seen && <>{seen.fact && <p>{seen.fact}</p>}<button ref={next} className="btn full" onClick={() => { if (i === 2) return setOver(true); pitch.reset(); setI(i + 1); setPick(undefined); setResult(null); setLanded(false); setLeft(limit); }}>{i === 2 ? "See my score" : "Next question"}</button></>}</div></>}</div>}
+  </div>;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Countdown, Go } from "@/components/Client";
+import { Backdrop } from "@/components/game/Stage";
 import { Marks } from "@/components/game/Question";
 import { Shirt } from "@/components/Shirt";
 import { clubById } from "@/lib/clubs";
@@ -22,11 +23,11 @@ export default async function Home() {
   const rank = rankProgress(me?.xp ?? 0), streak = me ? liveStreak({ streak: me.streak, longest: me.longest_streak, last: me.last_day, freezes: me.freezes }, today) : 0;
   const slot = slots[0], place = wars.findIndex((w) => w.me), mine = wars[place], title = me && pinned(me.pinned_degree);
   return <main>
-    <section className="wrap homehead">
+    <Backdrop club={me?.club_id ?? "other"} className="homestage"><div className="wrap homehead">
       <div><h1>{me && !me.guest ? me.name : "Matchday."}</h1><p className="soft">{title ?? (top ? goat.name : me ? rank.now.name : "Five questions. Same for everyone. One try.")}</p>
         {me && <dl className="trio"><div><dd className="display">{streak}</dd><dt>day streak</dt></div><div><dd className="display">{me.xp.toLocaleString("en-NG")}</dd><dt>XP</dt></div>{me.rated_games > 0 && <div><dd className="display">{me.rating}</dd><dt>rating</dt></div>}</dl>}</div>
       {me && !me.guest && <Shirt club={clubById(me.club_id)} name={me.name} className="headshirt" />}
-    </section>
+    </div></Backdrop>
     <div className="white sheetup"><div className="wrap grid2">
       <section className="ticket">
         <h2 className="display">Daily Ball Check</h2>

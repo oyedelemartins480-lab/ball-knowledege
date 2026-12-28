@@ -25,6 +25,10 @@ When a room kicks off, the opening and closing time of all ten questions is writ
 
 A load test on a two-core machine with 300 people in five rooms: 95% of state requests took under 0.3 seconds and 95% of answers under 0.02 seconds, with no errors. Run it with `npm run load`.
 
+## Every question is a penalty
+
+The four answers are the four corners of the goal. A right answer goes in, a wrong one is saved or comes off the post, and the crowd wears the player's club colours. It is one 2D canvas (`lib/stadium.ts`) and a synthesised crowd (`lib/sound.ts`), with no 3D library, images or audio files to download. The stands are painted once, a settled crowd is a single layer, and slow phones drop to 30 frames a second. People who ask their phone for less motion get still pictures.
+
 ## Decisions worth knowing
 
 | Problem | What this does |

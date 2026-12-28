@@ -18,5 +18,5 @@ export default async function Page({ params }: P) {
   const { code } = await params, g = await gameByCode(code), me = await getPlayer();
   if (!g) return <main className="narrow center"><h1>That room is gone.</h1><p className="soft">Check the code with whoever sent it, or play today&apos;s five.</p><Link className="btn" href="/daily">Play today&apos;s five</Link></main>;
   if (!isRoom(g.kind)) redirect(`/g/${g.code}`);
-  return <Room code={g.code} base={site.url} guest={me?.guest ?? true} name={me?.name ?? ""} />;
+  return <Room code={g.code} base={site.url} guest={me?.guest ?? true} name={me?.name ?? ""} club={me?.club_id ?? "other"} />;
 }
