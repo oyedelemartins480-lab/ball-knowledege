@@ -23,7 +23,11 @@ Open the project, then **Settings > Environment Variables**, and add these for P
 | `CRON_SECRET` | another long random text |
 | `BREVO_API_KEY` | the key from step 2 |
 
-Then open **Deployments** and redeploy the latest one. The deploy creates the tables by itself.
+Then deploy the **latest commit**. Redeploying an old one brings back the old site.
+- If **Settings > Git** shows this repo, open **Deployments**, choose **Create Deployment** and pick `main`.
+- If it doesn't, GitHub can deploy for you. In this repo open **Settings > Secrets and variables > Actions**. Add the secrets `VERCEL_TOKEN` (Vercel account settings > Tokens), `VERCEL_ORG_ID` (your team ID, under the Vercel team settings) and `VERCEL_PROJECT_ID` (the project's settings page). Add a variable `DEPLOY` with the value `on`. Then run the latest job again under **Actions**.
+
+The deploy creates the tables by itself.
 
 ## 4. Questions
 1. Open `/admin` on the site and sign in.
