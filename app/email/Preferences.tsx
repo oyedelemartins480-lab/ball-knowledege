@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { send } from "@/components/Bits";
-const all = [["launch", "When we open", "One email on launch day."], ["cup", "Boxing Day Cup", "One reminder on the day."], ["friends", "Friends who join", "When your first and third friends join."]] as const;
+const all = [["launch", "When we open", "One email on launch day."], ["cup", "Cup nights", "One reminder on the day of a cup."], ["friends", "Friends who join", "When your first and third friends join."]] as const;
 type P = { launch: boolean; cup: boolean; friends: boolean };
 export function Preferences({ token, start }: { token?: string; start: P }) {
   const [p, set] = useState(start), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
